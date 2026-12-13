@@ -2,8 +2,8 @@ name: Sync firmware (latest.uf2)
 
 # Watches Robox-Technologies/Robox-pythonLibs for a new release and, if the
 # published latest.uf2 differs from the one committed here, opens a PR to
-# update public/latest.uf2. It never pushes to master/develop/epic/astro
-# directly (those branches auto-deploy on push, see deploy.yml) — a human
+# update public/latest.uf2. It never pushes to main
+# directly (it auto-deploys on push, see deploy.yml) — a human
 # always reviews and merges before new firmware reaches devices.
 
 on:
@@ -23,7 +23,7 @@ env:
     UPSTREAM_REPO: Robox-Technologies/Robox-pythonLibs
     FIRMWARE_ASSET: latest.uf2
     TARGET_PATH: public/latest.uf2
-    BASE_BRANCH: epic/astro
+    BASE_BRANCH: main
 
 jobs:
     sync:

@@ -88,7 +88,7 @@ The habit that has worked here, in order:
 5. **Commit as you go.** Yuma's standing preference: one commit per page or
    coherent phase with a short imperative subject (`Add new mobile goober
 behaviour`, `Downsize certain h1 tags (6xl -> 5xl)`), not one giant drop at
-   the end. Work happens on `epic/astro`.
+   the end. Work happens on `main`.
 
 When a request is "make it match the old site": `/Users/yuma/robox/Robox-Website-ORIGINAL`
 (pre-Astro webpack + EJS + SCSS) is the **source of truth for UI**, but several
