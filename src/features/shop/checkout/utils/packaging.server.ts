@@ -1,4 +1,5 @@
 import type { BagCapacity, Packaging, Product } from '@/types/shop'
+import { productCount } from '@/features/shop/cart/utils/addons'
 
 /** The satchels the shop stocks, smallest first. Dimensions in cm, cost in cents. */
 export const BAG_SIZES = [
@@ -77,6 +78,7 @@ export type CartProductLine = {
 /**
  * Expands bundles into the products they're packed as. The bundle's own weight is
  * split across the units it expands to, so the order total stays what the cart says.
+ * A bundle with its own box ships in that one carton, so it stays whole.
  */
 export function expandToPackingUnits(
     lines: CartProductLine[],
@@ -97,7 +99,7 @@ export function expandToPackingUnits(
         }
 
         const combo = product.combo
-        if (combo) {
+        if (combo && product.packaging.type !== 'box') {
             const perBundle = Object.values(combo).reduce(
                 (sum, count) => sum + count,
                 0,
@@ -301,8 +303,9 @@ function packBoxes(units: PackingUnit[]): Parcel[] {
 
 /**
  * Puts each `inside` item into a parcel already going, beside a product that
- * offers it (one per robot), adding only its weight and a contents line. Extras
- * ride wherever there's weight to spare. Mutates `parcels`.
+ * offers it (one per robot, so ten for a boxed 10-Pack), adding only its weight
+ * and a contents line. Extras ride wherever there's weight to spare. Mutates
+ * `parcels`.
  */
 function packInside(units: PackingUnit[], parcels: Parcel[]): void {
     const products = new Map(
@@ -328,15 +331,12 @@ function packInside(units: PackingUnit[], parcels: Parcel[]): void {
 
         // How many more of this item each parcel's products can take.
         const hosts = parcels.map((parcel) =>
-            parcel.contents.reduce(
-                (sum, entry) =>
-                    products
-                        .get(entry.internalName)
-                        ?.addons.includes(internalName)
-                        ? sum + entry.quantity
-                        : sum,
-                0,
-            ),
+            parcel.contents.reduce((sum, entry) => {
+                const host = products.get(entry.internalName)
+                return host?.addons.includes(internalName)
+                    ? sum + entry.quantity * productCount(host)
+                    : sum
+            }, 0),
         )
         const hasRoom = (parcel: Parcel) =>
             parcel.weightGrams + perItem <= PARCEL_LIMITS.maxWeightGrams

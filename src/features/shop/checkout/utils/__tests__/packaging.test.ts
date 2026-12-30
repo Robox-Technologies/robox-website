@@ -129,6 +129,17 @@ describe('expandToPackingUnits', () => {
         ).toBe(600)
     })
 
+    it('keeps a bundle with its own box whole', () => {
+        const carton = { length: 43, width: 32, height: 24 }
+        const pack = { ...boxed('pack', carton, 500, 3000), combo: { kit: 10 } }
+        expect(
+            expandToPackingUnits(
+                [{ product: pack, quantity: 2 }],
+                catalog(KIT, pack),
+            ),
+        ).toStrictEqual([{ product: pack, quantity: 2, weightGrams: 6000 }])
+    })
+
     it('rejects a bundle naming a product outside the catalog', () => {
         const pack = baseProduct('pack', { combo: { missing: 1 } })
         expect(() =>
@@ -328,6 +339,35 @@ describe('planShipment - packed inside another product', () => {
         for (const parcel of shipment.parcels) {
             expect(parcel.weightGrams).toBe(900)
         }
+    })
+
+    it('puts one per robot in the carton of a boxed bundle', () => {
+        const pack = baseProduct('pack', {
+            weight: 5000,
+            addons: ['toolbox'],
+            combo: { 'boxed-robox': 10 },
+            packaging: {
+                type: 'box',
+                dimensions: { length: 43, width: 32, height: 24 },
+                packagingCents: 500,
+            },
+        })
+        // The single is listed first, so extras would land in it if the
+        // bundle only had room for one.
+        const { parcels, packagingCents } = planShipment(
+            units([BOXED_ROBOX, 1], [pack, 1], [TOOLBOX, 11]),
+        )
+
+        expect(packagingCents).toBe(877)
+        expect(
+            parcels.map(({ contents, weightGrams }) => ({
+                contents: contents.map((c) => `${c.quantity}x ${c.name}`),
+                weightGrams,
+            })),
+        ).toEqual([
+            { contents: ['1x boxed-robox', '1x toolbox'], weightGrams: 900 },
+            { contents: ['1x pack', '10x toolbox'], weightGrams: 9000 },
+        ])
     })
 
     it('follows its products across parcels, one each', () => {
