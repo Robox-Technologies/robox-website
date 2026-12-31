@@ -80,11 +80,13 @@ that product fails.
 | `combo` | `{"prod_QYzaVvEwI509MU": 10}` | JSON: Stripe **product id** → quantity. |
 
 A bundle is a billing concept; the warehouse packs its contents. A product with
-`combo` set is expanded into its constituents for packing, and its own
-`packagingType` is ignored — so a bundle does **not** need packaging keys.
+`combo` set is expanded into its constituents for packing, so it does **not**
+need packaging keys, and any satchel keys on it are ignored.
 
-> **A bundle that genuinely ships as one carton** should be modelled as a plain
-> `box` product with its own `boxDimensions`, not as a `combo`.
+> **A bundle that ships as one carton** sets `combo` **and** `packagingType=box`,
+> with its own `boxDimensions` and `boxPackagingCents`. It isn't expanded: it's
+> one parcel. Keep the `combo`, as it's what lets a 10-Pack be bought with ten
+> of an add-on instead of one (see [catalog.md](catalog.md)).
 
 > **`combo` affects dimensions only, never weight.** The bundle's own `weight`
 > already covers its contents; expanding it for weight would count them twice.
@@ -96,8 +98,9 @@ A bundle is a billing concept; the warehouse packs its contents. A product with
 ### 1. Expand bundles
 
 Each cart line becomes one or more **packing units** (a product plus a count).
-Anything with `combo` is replaced by its constituents, multiplied by how many
-bundles were ordered, and identical products from different lines are merged.
+Anything with `combo`, unless it has its own box, is replaced by its
+constituents, multiplied by how many bundles were ordered. Identical products
+from different lines are merged.
 Nesting is allowed but capped, and a bundle that contains itself is rejected.
 
 ### 2. Weight

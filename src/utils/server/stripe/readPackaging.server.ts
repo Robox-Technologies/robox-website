@@ -68,7 +68,7 @@ function parseCapacity(
 export function readPackaging(
     metadata: Stripe.Metadata,
     productName: string,
-    /** A bundle is expanded before packing, so its own packaging is never consulted. */
+    /** A bundle is expanded before packing unless it has its own box, so it needs no satchel keys. */
     { isBundle = false }: { isBundle?: boolean } = {},
 ): ProductPackaging {
     const declared = metadata.packagingType?.trim().toLowerCase()
